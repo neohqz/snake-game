@@ -3,84 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snake Game</title>
+<title>Snake 3D</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #1a1a2e; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; font-family: 'Segoe UI', sans-serif; color: #e0e0e0; }
-canvas { border: 2px solid #16213e; border-radius: 4px; background: #0f3460; }
-#score { font-size: 1.4rem; margin-bottom: 12px; letter-spacing: 2px; }
-#msg { margin-top: 10px; font-size: 0.9rem; opacity: 0.6; }
+body { background: #0a0a1a; overflow: hidden; font-family: 'Segoe UI', sans-serif; color: #e0e0e0; }
+#ui { position: absolute; top: 0; left: 0; width: 100%; pointer-events: none; text-align: center; z-index: 10; }
+#score { font-size: 1.6rem; margin-top: 18px; letter-spacing: 3px; text-shadow: 0 0 12px rgba(83,216,251,0.6); }
+#msg { margin-top: 6px; font-size: 0.85rem; opacity: 0.5; }
+#overlay { display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.65); z-index: 20;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; }
+#overlay.hidden { display: none; }
+#overlay h1 { font-size: 2.4rem; color: #e94560; margin-bottom: 8px; }
+#overlay p { font-size: 1rem; color: #ccc; }
 </style>
 </head>
 <body>
-<div id="score">Score: 0</div>
-<canvas id="game" width="400" height="400"></canvas>
-<div id="msg">Arrow keys or WASD to move · Space to restart</div>
-<script>
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const SIZE = 20, COLS = canvas.width / SIZE, ROWS = canvas.height / SIZE;
-let snake, dir, food, score, running, speed, lastTime;
-
-function init() {
-  snake = [{x:10,y:10},{x:9,y:10},{x:8,y:10}];
-  dir = {x:1,y:0}; score = 0; running = true; speed = 120; lastTime = 0;
-  placeFood();
-  updateScore();
-}
-
-function placeFood() {
-  do { food = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)}; }
-  while (snake.some(s => s.x===food.x && s.y===food.y));
-}
-
-function updateScore() { document.getElementById('score').textContent = 'Score: ' + score; }
-
-function draw() {
-  ctx.fillStyle = '#0f3460'; ctx.fillRect(0,0,canvas.width,canvas.height);
-  // grid
-  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
-  for(let i=0;i<COLS;i++) for(let j=0;j<ROWS;j++) ctx.strokeRect(i*SIZE,j*SIZE,SIZE,SIZE);
-  // snake
-  snake.forEach((s,i) => {
-    ctx.fillStyle = i===0 ? '#e94560' : '#53d8fb';
-    ctx.fillRect(s.x*SIZE+1, s.y*SIZE+1, SIZE-2, SIZE-2);
-  });
-  // food
-  ctx.fillStyle = '#f5c518';
-  ctx.beginPath(); ctx.arc(food.x*SIZE+SIZE/2, food.y*SIZE+SIZE/2, SIZE/2-2, 0, Math.PI*2); ctx.fill();
-}
-
-function update() {
-  const head = {x: snake[0].x+dir.x, y: snake[0].y+dir.y};
-  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) {
-    running = false;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle = '#e94560'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('Game Over', canvas.width/2, canvas.height/2-10);
-    ctx.font = '16px sans-serif'; ctx.fillStyle = '#ccc';
-    ctx.fillText('Press Space to restart', canvas.width/2, canvas.height/2+20);
-    return;
-  }
-  snake.unshift(head);
-  if (head.x===food.x && head.y===food.y) { score++; updateScore(); placeFood(); if(speed>60) speed-=2; }
-  else snake.pop();
-}
-
-function loop(ts) {
-  if (running && ts - lastTime > speed) { lastTime = ts; update(); }
-  if (running) draw();
-  requestAnimationFrame(loop);
-}
-
-document.addEventListener('keydown', e => {
-  const map = {ArrowUp:{x:0,y:-1},w:{x:0,y:-1},ArrowDown:{x:0,y:1},s:{x:0,y:1},ArrowLeft:{x:-1,y:0},a:{x:-1,y:0},ArrowRight:{x:1,y:0},d:{x:1,y:0}};
-  const d = map[e.key];
-  if (d && !(d.x===-dir.x && d.y===-dir.y)) dir = d;
-  if (e.key === ' ' && !running) { init(); }
-});
-
-init(); draw(); requestAnimationFrame(loop);
-</script>
+<div id="ui">
+  <div id="score">Score: 0</div>
+  <div id="msg">Arrow keys / WASD to move · Space to restart</div>
+</div>
+<div id="overlay" class="hidden">
+  <h1>Game Over</h1>
+  <p>Press Space to restart</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
